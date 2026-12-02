@@ -1,6 +1,7 @@
 // Product names come from the supplied handwritten list and the existing site.
 // Descriptions are intentionally broad until specifications and prices are confirmed.
 // Size/price lists below come from the owner's price list (sizes in feet, prices in Indian rupees, per board).
+// `optionName` is [singular, plural] for products whose options are not sizes.
 // Products without `options` have no confirmed price yet and stay "Price on request".
 const ft = rows => rows.map(([size, price]) => ({ label: `${size.replace('x', ' × ')} ft`, price }));
 const writingBoardSizes = ft([['1x1.5', 350], ['2x1.5', 450], ['2x2', 600], ['2x3', 850], ['3x4', 1200], ['4x5', 1800], ['4x6', 2500], ['4x8', 3600], ['4x10', 4700], ['4x12', 6500]]);
@@ -25,7 +26,7 @@ const catalogue = [
   { id: 'bookcase', group: 'furniture', name: 'Bookcase', visual: 'bookcase', summary: 'Shelving to keep books and files in order.', uses: ['Offices', 'Institutions'], keywords: 'bookcase shelf rack library furniture' },
   { id: 'chair', group: 'furniture', name: 'Chairs', visual: 'chair', summary: 'Seating for classrooms, offices and halls.', uses: ['Classrooms', 'Offices', 'Institutions'], keywords: 'chair seat seating furniture' },
   { id: 'podium', group: 'furniture', name: 'Podium', visual: 'podium', summary: 'A speaking stand for assemblies, lectures and events.', uses: ['Classrooms', 'Institutions'], keywords: 'podium lectern speech stage' },
-  { id: 'fire-extinguisher', group: 'fire', name: 'Fire Extinguisher', visual: 'extinguisher', summary: 'A fire extinguisher for your premises. Type and capacity are confirmed with your quote.', uses: ['Classrooms', 'Offices', 'Institutions'], keywords: 'fire extinguisher safety' },
+  { id: 'fire-extinguisher', group: 'fire', name: 'Fire Extinguisher', visual: 'extinguisher', summary: 'An ABC fire extinguisher for your premises, in 2 kg, 4 kg and 6 kg.', uses: ['Classrooms', 'Offices', 'Institutions'], keywords: 'fire extinguisher safety abc', optionName: ['Capacity', 'capacities'], options: [{ label: 'ABC 2 kg', price: 2000 }, { label: 'ABC 4 kg', price: 3000 }, { label: 'ABC 6 kg', price: 4000 }] },
   { id: 'fire-ball', group: 'fire', name: 'Fire Ball', visual: 'fireball', summary: 'A ball-type fire safety device. Details are confirmed with your quote.', uses: ['Offices', 'Institutions'], keywords: 'fire ball safety' },
   { id: 'fire-cylinder', group: 'fire', name: 'Fire Safety Cylinders', visual: 'cylinders', summary: 'Cylinders for fire safety needs. Type and capacity are confirmed with your quote.', uses: ['Offices', 'Institutions'], keywords: 'fire cylinder safety gas' },
   { id: 'fire-bucket', group: 'fire', name: 'Fire Bucket', visual: 'bucket', summary: 'The familiar red bucket kept ready at fire points.', uses: ['Offices', 'Institutions'], keywords: 'fire bucket sand water safety' },
@@ -59,4 +60,5 @@ export const byId = Object.fromEntries(products.map(product => [product.id, prod
 export const priceFor = (id, size) => byId[id]?.options?.find(option => option.label === size)?.price ?? null;
 /** Lowest listed price for a product, or null. */
 export const startingPrice = product => product.options ? Math.min(...product.options.map(option => option.price)) : null;
+export const optionName = product => product.optionName ?? ['Size', 'sizes'];
 export const formatPrice = value => `₹${value.toLocaleString('en-IN')}`;

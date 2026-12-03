@@ -102,7 +102,7 @@ export function Marquee() {
 const showcase = [
   { id: 'whiteboard', look: ['--deep', 1, '--cool'], line: 'Bright, clean writing for every room.', points: ['A smooth surface that takes markers and wipes clean', 'Wall-sized options up to 4 × 12 ft', 'Suits classrooms, meeting rooms and offices'] },
   { id: 'greenboard', look: ['--bg', 0, '--deep'], line: 'The classroom standard, made to last.', points: ['A chalk surface in a calm, easy-on-the-eyes green', 'Same size range and prices as the whiteboard', 'Fitted level and secure on your wall'] },
-  { id: 'chalkboard', look: ['--deep', 1, '--sun'], line: 'Classic chalk, no fuss.', points: ['A traditional chalk writing surface', 'Good for lessons, announcements and practice', 'Tell us the wall size and we confirm the price'] },
+  { id: 'chalkboard', look: ['--deep', 1, '--sun'], line: 'Classic chalk, no fuss.', points: ['A traditional chalk writing surface', 'Good for lessons, announcements and practice', 'Same size range and prices as the whiteboard'] },
   { id: 'pinup-notice', look: ['--sun', 0, '--deep'], line: 'Keep every notice in view.', points: ['A pin-up surface for circulars and timetables', 'Works in corridors, staff rooms and offices', 'Made to the width of your wall'] },
   { id: 'magnetic', look: ['--deep', 1, '--cool'], line: 'Notes, charts and teaching aids, held in place.', points: ['A magnetic face that grips ordinary magnets', 'Handy for planning boards and lesson displays', 'Available in the standard writing-board sizes'] },
   { id: 'ceramic', look: ['--bg', 0, '--deep'], line: 'A hard, smooth face for daily use.', points: ['A durable ceramic surface for busy rooms', 'Suits offices and institutions that write every day', 'Clean, professional finish'] },
@@ -286,7 +286,7 @@ export function Rooms() {
 }
 
 /* ───────── price estimator ───────── */
-const priced = ['whiteboard', 'greenboard', 'combination', 'acrylic-cover', 'magnetic', 'ceramic', 'drawing', 'digital'];
+const priced = ['whiteboard', 'greenboard', 'chalkboard', 'pinup-notice', 'combination', 'acrylic-cover', 'magnetic', 'ceramic', 'drawing', 'digital'];
 export function PriceIt({ onQuote }) {
   const [id, setId] = useState('whiteboard'); const [si, setSi] = useState(3); const [qty, setQty] = useState(1);
   const p = byId[id]; const opts = p.options; const size = opts[Math.min(si, opts.length - 1)];
@@ -316,10 +316,10 @@ export function PriceIt({ onQuote }) {
       </Reveal>
       <details className="alltable"><summary>See every size and price</summary>
         <div className="tables">
-          <table><caption>Whiteboard and greenboard</caption><thead><tr><th scope="col">Size</th><th scope="col">Price</th></tr></thead>
+          <table><caption>Whiteboard, greenboard, chalkboard and pin-up notice board</caption><thead><tr><th scope="col">Size</th><th scope="col">Price</th></tr></thead>
             <tbody>{byId.whiteboard.options.map(o => <tr key={o.label}><th scope="row">{o.label}</th><td>{formatPrice(o.price)}</td></tr>)}</tbody></table>
           <table><caption>Other boards, from</caption><thead><tr><th scope="col">Board</th><th scope="col">From</th></tr></thead>
-            <tbody>{productsIn('boards').filter(x => !['whiteboard', 'greenboard'].includes(x.id)).map(x => <tr key={x.id}><th scope="row">{x.name}</th><td>{x.options ? formatPrice(startingPrice(x)) : 'On request'}</td></tr>)}</tbody></table>
+            <tbody>{productsIn('boards').filter(x => !['whiteboard', 'greenboard', 'chalkboard', 'pinup-notice'].includes(x.id)).map(x => <tr key={x.id}><th scope="row">{x.name}</th><td>{x.options ? formatPrice(startingPrice(x)) : 'On request'}</td></tr>)}</tbody></table>
         </div>
       </details>
     </div>

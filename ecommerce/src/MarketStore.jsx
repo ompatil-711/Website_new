@@ -13,7 +13,7 @@ const uses = ['All spaces', 'Classrooms', 'Offices', 'Institutions'];
 function readCart() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-    return Array.isArray(saved) ? saved.filter(item => byId[item.id] && Number.isInteger(item.quantity) && item.quantity > 0).map(item => { const size = typeof item.size === 'string' ? item.size.slice(0, 100) : ''; return { id: item.id, quantity: Math.min(item.quantity, 99), size: byId[item.id].options && priceFor(item.id, size) === null ? '' : size }; }) : [];
+    return Array.isArray(saved) ? saved.filter(item => byId[item.id] && Number.isInteger(item.quantity) && item.quantity > 0).map(item => { const size = typeof item.size === 'string' ? item.size.slice(0, 100) : ''; return { id: item.id, quantity: Math.min(item.quantity, 99), size: byId[item.id].options && priceFor(item.id, size) === null ? onlyOption(item.id) : size }; }) : [];
   } catch { return []; }
 }
 
@@ -27,6 +27,8 @@ function groupFromHash() {
   return match && groupById[match[1]] ? match[1] : null;
 }
 const groupTabs = [{ id: 'all', name: 'All products' }, ...groups];
+/* products with a single price need no choice from the customer */
+const onlyOption = id => byId[id].options?.length === 1 ? byId[id].options[0].label : '';
 const unit = product => product.group === 'boards' ? 'per board' : 'each';
 
 function LogoMark() {
@@ -45,8 +47,8 @@ function ProductCard({ product, onOpen, onAdd, index = 0 }) {
       <span className="market-card-category">{product.category}</span>
       <button className="market-card-title" onClick={() => onOpen(product.id)}>{product.name}</button>
       <p>{product.summary}</p>
-      <div className="market-card-price">{product.options ? <><strong>From {formatPrice(startingPrice(product))}</strong><span>{product.options.length} {optionName(product)[1]} · {unit(product)}</span></> : <><strong>Price on request</strong><span>Custom quote</span></>}</div>
-      <div className="market-card-actions"><button onClick={() => product.options ? onOpen(product.id) : onAdd(product.id)} className="market-add">{product.options ? `Choose ${optionName(product)[0].toLowerCase()}` : 'Add to quote'} <Icon name="plus" size={16} /></button><button onClick={() => onOpen(product.id)} className="market-view" aria-label={`View ${product.name} details`}>View details</button></div>
+      <div className="market-card-price">{product.options ? <><strong>{product.options.length > 1 && 'From '}{formatPrice(startingPrice(product))}</strong><span>{product.options.length > 1 ? `${product.options.length} ${optionName(product)[1]} · ` : ''}{unit(product)}</span></> : <><strong>Price on request</strong><span>Custom quote</span></>}</div>
+      <div className="market-card-actions"><button onClick={() => product.options?.length > 1 ? onOpen(product.id) : onAdd(product.id)} className="market-add">{product.options?.length > 1 ? `Choose ${optionName(product)[0].toLowerCase()}` : 'Add to quote'} <Icon name="plus" size={16} /></button><button onClick={() => onOpen(product.id)} className="market-view" aria-label={`View ${product.name} details`}>View details</button></div>
     </div>
   </motion.article>;
 }
@@ -61,7 +63,7 @@ function ProductPage({ product, onBack, onGroup, onAdd, onOpen }) {
     <nav className="market-crumbs" aria-label="Breadcrumb"><button onClick={onBack}>Home</button><span>/</span><button onClick={() => onGroup(product.group)}>{groupById[product.group].name}</button><span>/</span><span>{product.name}</span></nav>
     <div className="market-product-layout">
       <div className={`market-product-art visual-${product.visual}`}><ProductImage product={product} eager /><span>Image for reference. Size, finish and specifications are confirmed with your quote.</span></div>
-      <div className="market-product-info"><span className="market-card-category">{product.category}</span><h1>{product.name}</h1><p className="market-product-summary">{product.summary}</p><div className="market-product-price">{unitPrice !== null ? <><strong>{formatPrice(unitPrice)} <small>{unit(product)}</small></strong><span>For {size}. {quantity > 1 && `Total for ${quantity}: ${formatPrice(unitPrice * quantity)}. `}Final price, delivery and payment are confirmed with your quote.</span></> : <><strong>Price on request</strong><span>Pricing depends on size, quantity and requirements.</span></>}</div><div className="market-product-benefits"><span>✓ Tailored to your requirements</span><span>✓ Availability confirmed by our team</span><span>✓ Quote before you order</span></div>{product.options ? <><label htmlFor="market-size">{optionName(product)[0]}</label><select id="market-size" value={size} onChange={event => setSize(event.target.value)}>{product.options.map(option => <option key={option.label} value={option.label}>{option.label} — {formatPrice(option.price)}</option>)}</select></> : <><label htmlFor="market-size">Required size or specification <small>Optional</small></label><input id="market-size" maxLength={100} value={size} onChange={event => setSize(event.target.value)} placeholder={product.group === 'boards' ? 'e.g. 4 × 3 ft, wall mounted' : 'e.g. size, capacity or model'} /></>}<label>Quantity</label><div className="market-product-actions"><QuantityControl value={quantity} onChange={setQuantity} label={`${product.name} quantity`} /><button className="market-primary" onClick={() => onAdd(product.id, quantity, size)}>Add to quote cart <Icon name="arrow" size={18} /></button></div><p className="market-product-note">Verify your email before sending your quote request. We’ll confirm price, delivery and payment details by email.</p></div>
+      <div className="market-product-info"><span className="market-card-category">{product.category}</span><h1>{product.name}</h1><p className="market-product-summary">{product.summary}</p><div className="market-product-price">{unitPrice !== null ? <><strong>{formatPrice(unitPrice)} <small>{unit(product)}</small></strong><span>{size !== 'Standard' && `For ${size}. `}{quantity > 1 && `Total for ${quantity}: ${formatPrice(unitPrice * quantity)}. `}Final price, delivery and payment are confirmed with your quote.</span></> : <><strong>Price on request</strong><span>Pricing depends on size, quantity and requirements.</span></>}</div><div className="market-product-benefits"><span>✓ Tailored to your requirements</span><span>✓ Availability confirmed by our team</span><span>✓ Quote before you order</span></div>{product.options ? <><label htmlFor="market-size">{optionName(product)[0]}</label><select id="market-size" value={size} onChange={event => setSize(event.target.value)}>{product.options.map(option => <option key={option.label} value={option.label}>{option.label} — {formatPrice(option.price)}</option>)}</select></> : <><label htmlFor="market-size">Required size or specification <small>Optional</small></label><input id="market-size" maxLength={100} value={size} onChange={event => setSize(event.target.value)} placeholder={product.group === 'boards' ? 'e.g. 4 × 3 ft, wall mounted' : 'e.g. size, capacity or model'} /></>}<label>Quantity</label><div className="market-product-actions"><QuantityControl value={quantity} onChange={setQuantity} label={`${product.name} quantity`} /><button className="market-primary" onClick={() => onAdd(product.id, quantity, size)}>Add to quote cart <Icon name="arrow" size={18} /></button></div><p className="market-product-note">Verify your email before sending your quote request. We’ll confirm price, delivery and payment details by email.</p></div>
     </div>
     {related.length > 0 && <section className="market-related"><div className="market-section-title"><h2>You may also need</h2><button onClick={() => onGroup('all')}>View all products →</button></div><div className="market-grid">{related.map(item => <ProductCard key={item.id} product={item} onOpen={onOpen} onAdd={onAdd} />)}</div></section>}
   </main>;
@@ -99,7 +101,7 @@ function Hero() {
       <div className="market-hero__copy">
         <motion.span className="market-kicker" {...up(0)}>SCHOOL AND OFFICE SUPPLIES</motion.span>
         <Split as="h1" onLoad accent={['space.']} delay={.15} text="The right supplies for every space." />
-        <motion.p {...up(1)}>Explore boards, stands, furniture, fire safety and sound systems. Build your quote cart and tell us exactly what you need.</motion.p>
+        <motion.p {...up(1)}>Explore boards, stands, furniture, fire safety, sound systems and more. Build your quote cart and tell us exactly what you need.</motion.p>
         <motion.a href="#catalog" className="market-primary market-primary--light" {...up(2)}>Shop all products <Icon name="arrow" size={18} /></motion.a>
       </div>
       <PromoArt />
@@ -151,7 +153,7 @@ export default function MarketStore() {
   const count = cart.reduce((total, item) => total + item.quantity, 0);
 
   function addToCart(id, quantity = 1, size = '') {
-    const trimmed = size.trim();
+    const trimmed = size.trim() || onlyOption(id);
     setCart(previous => { const index = previous.findIndex(item => item.id === id && item.size.toLowerCase() === trimmed.toLowerCase()); return index < 0 ? [...previous, { id, quantity, size: trimmed }] : previous.map((item, i) => i === index ? { ...item, quantity: Math.min(99, item.quantity + quantity) } : item); });
     setToast(`${byId[id].name} added to quote cart`);
   }

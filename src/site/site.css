@@ -756,3 +756,5 @@ a,button,summary,input,select,textarea,.chipbtn{touch-action:manipulation}
   .footer__grid{grid-template-columns:1fr 1fr;gap:26px 18px}.footer__grid>div:last-child{grid-column:1/-1}
 }
 @media (max-width:340px){.footer__grid{grid-template-columns:1fr}}
+/* sixth product tile: a full-width row under the grid */
+@media (min-width:701px){.supply__grid>.stile--essentials{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}

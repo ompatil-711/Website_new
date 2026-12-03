@@ -96,6 +96,24 @@ const art = {
     <rect x="102" y="272" width="46" height="18" rx="5" fill={DEEP} /><rect x="352" y="272" width="46" height="18" rx="5" fill={DEEP} />
   </g>,
   speakers: <g>{speaker(98)}{speaker(276)}</g>,
+  firstaid: <g>
+    <path d="M204 100V74h92v26" {...line} stroke={DEEP} strokeWidth="12" />
+    <rect x="108" y="98" width="284" height="204" rx="16" fill="#ffffff" stroke={MIST} strokeWidth="10" />
+    <path d="M226 138h48v38h38v48h-38v38h-48v-38h-38v-48h38z" fill={RED} />
+  </g>,
+  suggestion: <g>
+    <rect x="212" y="34" width="86" height="104" rx="5" fill={MIST} transform="rotate(8 255 86)" />
+    <rect x="134" y="106" width="232" height="196" rx="12" fill={DEEP} />
+    <rect x="186" y="128" width="128" height="13" rx="6" fill={PALE} />
+    <rect x="166" y="174" width="168" height="80" rx="8" fill="#ffffff" />
+    <path d="M192 202h116m-116 26h76" {...line} stroke={COOL} strokeWidth="8" />
+  </g>,
+  exampad: <g>
+    <rect x="146" y="52" width="208" height="252" rx="14" fill={COOL} />
+    <rect x="166" y="88" width="168" height="198" rx="4" fill="#ffffff" />
+    <rect x="208" y="36" width="84" height="40" rx="9" fill={DEEP} />
+    <path d="M190 134h120m-120 34h120m-120 34h120m-120 34h76" {...line} stroke={MIST} strokeWidth="8" />
+  </g>,
   mic: <g transform="rotate(28 250 175)">
     <rect x="224" y="140" width="52" height="162" rx="22" fill={DEEP} />
     <circle cx="250" cy="102" r="54" fill={MIST} />

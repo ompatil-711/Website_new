@@ -365,7 +365,7 @@ const faqs = [
   ['How do I get a price?', 'Use the pricing tool above for most boards. For any other product, add it to your quote cart in the shop and send the request, or use the form below.'],
   ['Do you fit the boards?', 'Yes. Supply and installation come from the same team, and we are on call for service afterwards.'],
   ['Can you make a size that is not listed?', 'Tell us the wall size in the quote form and we will confirm the board and the price.'],
-  ['What else do you supply besides boards?', 'Board stands, school and office furniture including podiums, fire safety equipment and sound systems.'],
+  ['What else do you supply besides boards?', 'Board stands, school and office furniture including podiums, fire safety equipment, sound systems, first aid boxes, suggestion boxes and exam pads.'],
   ['Do you supply furniture and fire safety equipment?', 'Yes. Desk benches, office tables, bookcases, chairs and podiums, plus fire extinguishers, fire balls, cylinders and fire buckets. Tell us the quantity and we send a quote.'],
   ['Can I get a sound system from you?', 'Yes. We supply amplifiers, speakers and cordless mics. Tell us about the hall or room in your quote request.'],
   ['Where are you based?', 'We work from Nagpur, Maharashtra, and supply institutions across the region.'],
@@ -380,7 +380,7 @@ export function Faq() {
 }
 
 /* ───────── quote ───────── */
-const categories = [...groups.map(g => g.quote), 'First Aid / Suggestion / Complaint Boxes', 'Chemistry / Biology Lab Setup', 'Accessories', 'General Inquiry'];
+const categories = [...groups.map(g => g.quote), 'Chemistry / Biology Lab Setup', 'Accessories', 'General Inquiry'];
 export function Quote({ prefill }) {
   const [status, setStatus] = useState(''); const [category, setCategory] = useState(''); const [message, setMessage] = useState('');
   useEffect(() => { if (!prefill) return; setMessage(prefill.text); setCategory(prefill.category); }, [prefill]);

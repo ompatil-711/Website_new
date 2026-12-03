@@ -366,7 +366,7 @@ const faqs = [
   ['Do you fit the boards?', 'Yes. Supply and installation come from the same team, and we are on call for service afterwards.'],
   ['Can you make a size that is not listed?', 'Tell us the wall size in the quote form and we will confirm the board and the price.'],
   ['What else do you supply besides boards?', 'Board stands, school and office furniture including podiums, fire safety equipment, sound systems, first aid boxes, suggestion boxes and exam pads.'],
-  ['Do you supply furniture and fire safety equipment?', 'Yes. Desk benches, office tables, bookcases, chairs and podiums, plus fire extinguishers, fire balls, cylinders and fire buckets. Tell us the quantity and we send a quote.'],
+  ['Do you supply furniture and fire safety equipment?', 'Yes. Desk benches, office tables, bookcases, chairs and podiums, plus fire extinguishers, fire balls and fire buckets. Tell us the quantity and we send a quote.'],
   ['Can I get a sound system from you?', 'Yes. We supply amplifiers, speakers and cordless mics. Tell us about the hall or room in your quote request.'],
   ['Where are you based?', 'We work from Nagpur, Maharashtra, and supply institutions across the region.'],
 ];

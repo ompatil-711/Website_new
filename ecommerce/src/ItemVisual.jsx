@@ -75,12 +75,6 @@ const art = {
     <circle cx="250" cy="180" r="46" fill="#ffffff" />
     <path d="M250 148c24 24 26 38 18 50-6 10-30 10-36 0-8-12-2-28 18-50z" fill={RED} />
   </g>,
-  cylinders: <g>
-    {cylinder(112, 130, 80, 174, RED_DARK)}
-    {cylinder(210, 90, 80, 214)}
-    {cylinder(308, 130, 80, 174, RED_DARK)}
-    <rect x="96" y="296" width="308" height="12" rx="6" fill={DEEP} />
-  </g>,
   bucket: <g>
     <path d="M150 130c0-108 200-108 200 0" {...line} stroke={DEEP} strokeWidth="9" />
     <path d="M136 130h228l-34 170H170z" fill={RED} />

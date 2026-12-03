@@ -28,7 +28,6 @@ const catalogue = [
   { id: 'podium', group: 'furniture', name: 'Podium', visual: 'podium', summary: 'A speaking stand for assemblies, lectures and events.', uses: ['Classrooms', 'Institutions'], keywords: 'podium lectern speech stage' },
   { id: 'fire-extinguisher', group: 'fire', name: 'Fire Extinguisher', visual: 'extinguisher', summary: 'An ABC fire extinguisher for your premises, in 2 kg, 4 kg and 6 kg.', uses: ['Classrooms', 'Offices', 'Institutions'], keywords: 'fire extinguisher safety abc', optionName: ['Capacity', 'capacities'], options: [{ label: 'ABC 2 kg', price: 2000 }, { label: 'ABC 4 kg', price: 3000 }, { label: 'ABC 6 kg', price: 4000 }] },
   { id: 'fire-ball', group: 'fire', name: 'Fire Ball', visual: 'fireball', summary: 'A ball-type fire safety device. Details are confirmed with your quote.', uses: ['Offices', 'Institutions'], keywords: 'fire ball safety', optionName: ['Option', 'options'], options: [{ label: 'Standard', price: 1600 }] },
-  { id: 'fire-cylinder', group: 'fire', name: 'Fire Safety Cylinders', visual: 'cylinders', summary: 'Cylinders for fire safety needs. Type and capacity are confirmed with your quote.', uses: ['Offices', 'Institutions'], keywords: 'fire cylinder safety gas' },
   { id: 'fire-bucket', group: 'fire', name: 'Fire Bucket', visual: 'bucket', summary: 'The familiar red bucket kept ready at fire points.', uses: ['Offices', 'Institutions'], keywords: 'fire bucket sand water safety', optionName: ['Option', 'options'], options: [{ label: 'Standard', price: 350 }] },
   { id: 'amplifier', group: 'sound', name: 'Amplifier', visual: 'amplifier', summary: 'An amplifier to drive the sound system in a hall or campus.', uses: ['Classrooms', 'Institutions'], keywords: 'amplifier amp sound audio system' },
   { id: 'speakers', group: 'sound', name: 'Speakers', visual: 'speakers', summary: 'Speakers for announcements, assemblies and events.', uses: ['Classrooms', 'Offices', 'Institutions'], keywords: 'speaker sound audio system' },
@@ -43,7 +42,7 @@ export const groups = [
   { id: 'boards', name: 'Boards', quote: 'Boards', blurb: 'Writing, notice and specialty boards, many priced by size.' },
   { id: 'furniture', name: 'Furniture', quote: 'Furniture', blurb: 'Desk benches, tables, bookcases, chairs and podiums.' },
   { id: 'stands', name: 'Stands', quote: 'Stands', blurb: 'Tripod and four-leg stands for boards.' },
-  { id: 'fire', name: 'Fire safety', quote: 'Fire Safety', blurb: 'Extinguishers, fire balls, cylinders and buckets.' },
+  { id: 'fire', name: 'Fire safety', quote: 'Fire Safety', blurb: 'Extinguishers, fire balls and buckets.' },
   { id: 'sound', name: 'Sound systems', quote: 'Sound Systems', blurb: 'Amplifiers, speakers and cordless mics.' },
   { id: 'essentials', name: 'Boxes & exam pads', quote: 'First Aid / Suggestion / Complaint Boxes & Exam Pads', blurb: 'First aid boxes, suggestion boxes and exam pads.' },
 ];

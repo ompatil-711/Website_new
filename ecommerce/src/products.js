@@ -49,10 +49,18 @@ export const groups = [
 export const groupById = Object.fromEntries(groups.map(group => [group.id, group]));
 
 // Product photos live in public/products/<id>.webp (square, ~800px). A missing file falls back to the SVG illustration.
+// Extra photos shown on the product page after the main one: [file, description].
+const gallery = {
+  whiteboard: [['whiteboard-2', 'Whiteboard with rounded corners'], ['whiteboard-size', 'Whiteboard size guide, 1.5 × 1 ft'], ['whiteboard-in-use', 'Whiteboard in an office meeting']],
+  greenboard: [['greenboard-size', 'Greenboard size guide, 2 × 3 ft'], ['greenboard-in-use', 'Greenboard in a classroom']],
+  chalkboard: [['chalkboard-room', 'Chalkboard on a study room wall'], ['chalkboard-in-use', 'Chalkboard in use with chalk']],
+  'pinup-notice': [['pinup-notice-in-use', 'Pin-up notice board in an office'], ['pinup-notice-features', 'Pin-up board corners, frame and felt surface']],
+  digital: [['digital-black', 'Digital board with a black frame'], ['digital-in-use', 'Digital board in a classroom lesson']],
+};
 // Boards carry their own `category` (board type); everything else uses its group name as the category.
 export const products = catalogue.map(product => {
   const group = product.group ?? 'boards';
-  return { ...product, group, category: product.category ?? groupById[group].name, image: `/products/${product.id}.webp` };
+  return { ...product, group, category: product.category ?? groupById[group].name, image: `/products/${product.id}.webp`, gallery: (gallery[product.id] ?? []).map(([file, alt]) => ({ src: `/products/${file}.webp`, alt })) };
 });
 export const productsIn = groupId => products.filter(product => product.group === groupId);
 

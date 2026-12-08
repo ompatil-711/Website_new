@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion';
 import { DotField, Split, ease, useStill } from '../../src/site/motion';
 import ProductImage from './ProductImage';
@@ -35,14 +35,32 @@ function LogoMark() {
   return <svg className="lmark" viewBox="0 0 48 48" aria-hidden="true"><rect className="lmark__bg" width="48" height="48" rx="12" /><path className="lmark__g" fillRule="evenodd" d="M13 38V10h13a10 10 0 0 1 0 20h-5.5v8zM20.5 16v8H26a4 4 0 0 0 0-8z" /><rect className="lmark__acc" x="26" y="33" width="10" height="5" rx="2.5" /></svg>;
 }
 
+/* card picture: every photo of the product, with left/right arrows, dots and swipe */
+function CardPhotos({ product, onOpen }) {
+  const shots = [{ src: product.image, alt: product.name }, ...(product.gallery ?? [])];
+  const [shot, setShot] = useState(0);
+  const startX = useRef(null);
+  const go = step => setShot(current => (current + step + shots.length) % shots.length);
+  const many = shots.length > 1;
+  return <div className="market-card-media" onTouchStart={event => { startX.current = event.touches[0].clientX; }} onTouchEnd={event => { if (startX.current === null || !many) return; const dx = event.changedTouches[0].clientX - startX.current; startX.current = null; if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1); }}>
+    <button className={`market-card-image visual-${product.visual}`} onClick={() => onOpen(product.id)} aria-label={`View ${product.name}`}>
+      {product.tag && <span className="market-badge">{product.tag}</span>}
+      {shot === 0 ? <ProductImage product={product} /> : <img className="product-photo product-photo--fit" src={shots[shot].src} alt={shots[shot].alt} loading="lazy" decoding="async" />}
+    </button>
+    {many && <>
+      <button type="button" className="market-card-arrow market-card-arrow--prev" onClick={() => go(-1)} aria-label={`Previous photo of ${product.name}`}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button>
+      <button type="button" className="market-card-arrow market-card-arrow--next" onClick={() => go(1)} aria-label={`Next photo of ${product.name}`}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></button>
+      <div className="market-card-dots" aria-hidden="true">{shots.map((s, i) => <i key={s.src} className={i === shot ? 'is-on' : ''} />)}</div>
+      <span className="sr-only" aria-live="polite">Photo {shot + 1} of {shots.length}</span>
+    </>}
+  </div>;
+}
+
 function ProductCard({ product, onOpen, onAdd, index = 0 }) {
   const still = useStill();
   return <motion.article className="market-card" whileHover={still ? undefined : { y: -4 }}
     initial={still ? false : { opacity: 0, y: 36 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: .15 }} transition={{ duration: .6, delay: (index % 3) * .07, ease }}>
-    <button className={`market-card-image visual-${product.visual}`} onClick={() => onOpen(product.id)} aria-label={`View ${product.name}`}>
-      {product.tag && <span className="market-badge">{product.tag}</span>}
-      <ProductImage product={product} />
-    </button>
+    <CardPhotos product={product} onOpen={onOpen} />
     <div className="market-card-body">
       <span className="market-card-category">{product.category}</span>
       <button className="market-card-title" onClick={() => onOpen(product.id)}>{product.name}</button>
@@ -56,13 +74,15 @@ function ProductCard({ product, onOpen, onAdd, index = 0 }) {
 function ProductPage({ product, onBack, onGroup, onAdd, onOpen }) {
   const [size, setSize] = useState('');
   const [quantity, setQuantity] = useState(1);
-  useEffect(() => { setSize(product.options?.[0].label ?? ''); setQuantity(1); window.scrollTo({ top: 0, behavior: 'smooth' }); }, [product.id, product.options]);
+  const [shot, setShot] = useState(0);
+  const shots = product.gallery ?? [];
+  useEffect(() => { setShot(0); setSize(product.options?.[0].label ?? ''); setQuantity(1); window.scrollTo({ top: 0, behavior: 'smooth' }); }, [product.id, product.options]);
   const unitPrice = priceFor(product.id, size);
   const related = products.filter(item => item.id !== product.id && item.category === product.category).slice(0, 3);
   return <main className="market-product-page market-container">
     <nav className="market-crumbs" aria-label="Breadcrumb"><button onClick={onBack}>Home</button><span>/</span><button onClick={() => onGroup(product.group)}>{groupById[product.group].name}</button><span>/</span><span>{product.name}</span></nav>
     <div className="market-product-layout">
-      <div className={`market-product-art visual-${product.visual}`}><ProductImage product={product} eager /><span>Image for reference. Size, finish and specifications are confirmed with your quote.</span></div>
+      <div className={`market-product-art visual-${product.visual}`}>{shot === 0 ? <ProductImage product={product} eager /> : <img className="product-photo product-photo--fit" src={shots[shot - 1].src} alt={shots[shot - 1].alt} width="1200" height="800" />}{shots.length > 0 && <div className="market-thumbs" role="group" aria-label="More photos">{[{ src: product.image, alt: product.name }, ...shots].map((s, i) => <button key={s.src} type="button" className={i === shot ? 'is-on' : ''} aria-pressed={i === shot} aria-label={`Show photo: ${s.alt}`} onClick={() => setShot(i)}><img src={s.src} alt="" loading="lazy" /></button>)}</div>}<span>Image for reference. Size, finish and specifications are confirmed with your quote.</span></div>
       <div className="market-product-info"><span className="market-card-category">{product.category}</span><h1>{product.name}</h1><p className="market-product-summary">{product.summary}</p><div className="market-product-price">{unitPrice !== null ? <><strong>{formatPrice(unitPrice)} <small>{unit(product)}</small></strong><span>{size !== 'Standard' && `For ${size}. `}{quantity > 1 && `Total for ${quantity}: ${formatPrice(unitPrice * quantity)}. `}Final price, delivery and payment are confirmed with your quote.</span></> : <><strong>Price on request</strong><span>Pricing depends on size, quantity and requirements.</span></>}</div><div className="market-product-benefits"><span>✓ Tailored to your requirements</span><span>✓ Availability confirmed by our team</span><span>✓ Quote before you order</span></div>{product.options ? <><label htmlFor="market-size">{optionName(product)[0]}</label><select id="market-size" value={size} onChange={event => setSize(event.target.value)}>{product.options.map(option => <option key={option.label} value={option.label}>{option.label} — {formatPrice(option.price)}</option>)}</select></> : <><label htmlFor="market-size">Required size or specification <small>Optional</small></label><input id="market-size" maxLength={100} value={size} onChange={event => setSize(event.target.value)} placeholder={product.group === 'boards' ? 'e.g. 4 × 3 ft, wall mounted' : 'e.g. size, capacity or model'} /></>}<label>Quantity</label><div className="market-product-actions"><QuantityControl value={quantity} onChange={setQuantity} label={`${product.name} quantity`} /><button className="market-primary" onClick={() => onAdd(product.id, quantity, size)}>Add to quote cart <Icon name="arrow" size={18} /></button></div><p className="market-product-note">Verify your email before sending your quote request. We’ll confirm price, delivery and payment details by email.</p></div>
     </div>
     {related.length > 0 && <section className="market-related"><div className="market-section-title"><h2>You may also need</h2><button onClick={() => onGroup('all')}>View all products →</button></div><div className="market-grid">{related.map(item => <ProductCard key={item.id} product={item} onOpen={onOpen} onAdd={onAdd} />)}</div></section>}

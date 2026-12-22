@@ -1,5 +1,5 @@
 /** Flat SVG stand-ins for the non-board products. A real photo in public/products/<id>.webp replaces them. */
-const DEEP = '#2b6777', COOL = '#52ab98', MIST = '#c8d8e4', PALE = '#eef3f6', RED = '#c4453a', RED_DARK = '#9d342c';
+const DEEP = '#1f3fe0', COOL = '#8197f3', MIST = '#dfe5ff', PALE = '#eef3f6', RED = '#c4453a', RED_DARK = '#9d342c';
 
 const line = { fill: 'none', strokeLinecap: 'round', strokeLinejoin: 'round' };
 

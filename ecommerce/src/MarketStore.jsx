@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion';
-import { DotField, Split, ease, useStill } from '../../src/site/motion';
+import { motion } from 'framer-motion';
+import Doodle from '../../src/home/doodles';
+import { BoilFilters, Swell, ease } from '../../src/home/kit';
+import { Logo } from '../../src/home/frame';
 import ProductImage from './ProductImage';
 import { byId, categories, groups, groupById, products, productsIn, priceFor, startingPrice, formatPrice, optionName } from './products';
 import { Icon, QuantityControl } from './StoreApp';
@@ -31,10 +33,6 @@ const groupTabs = [{ id: 'all', name: 'All products' }, ...groups];
 const onlyOption = id => byId[id].options?.length === 1 ? byId[id].options[0].label : '';
 const unit = product => product.group === 'boards' ? 'per board' : 'each';
 
-function LogoMark() {
-  return <svg className="lmark" viewBox="0 0 48 48" aria-hidden="true"><rect className="lmark__bg" width="48" height="48" rx="12" /><path className="lmark__g" fillRule="evenodd" d="M13 38V10h13a10 10 0 0 1 0 20h-5.5v8zM20.5 16v8H26a4 4 0 0 0 0-8z" /><rect className="lmark__acc" x="26" y="33" width="10" height="5" rx="2.5" /></svg>;
-}
-
 /* card picture: every photo of the product, with left/right arrows, dots and swipe */
 function CardPhotos({ product, onOpen }) {
   const shots = [{ src: product.image, alt: product.name }, ...(product.gallery ?? [])];
@@ -57,9 +55,8 @@ function CardPhotos({ product, onOpen }) {
 }
 
 function ProductCard({ product, onOpen, onAdd, index = 0 }) {
-  const still = useStill();
-  return <motion.article className="market-card" whileHover={still ? undefined : { y: -4 }}
-    initial={still ? false : { opacity: 0, y: 36 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: .15 }} transition={{ duration: .6, delay: (index % 3) * .07, ease }}>
+  return <motion.article className="market-card" whileHover={{ y: -4 }}
+    initial={{ opacity: 0, y: 36 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: .15 }} transition={{ duration: .6, delay: (index % 3) * .07, ease }}>
     <CardPhotos product={product} onOpen={onOpen} />
     <div className="market-card-body">
       <span className="market-card-category">{product.category}</span>
@@ -89,44 +86,16 @@ function ProductPage({ product, onBack, onGroup, onAdd, onOpen }) {
   </main>;
 }
 
-function PromoArt() {
-  const still = useStill();
-  const mx = useMotionValue(0); const my = useMotionValue(0);
-  const sx = useSpring(mx, { stiffness: 70, damping: 18 }); const sy = useSpring(my, { stiffness: 70, damping: 18 });
-  const gx = useTransform(sx, [-1, 1], [-14, 14]); const gy = useTransform(sy, [-1, 1], [-10, 10]);
-  const wx = useTransform(sx, [-1, 1], [24, -24]); const wy = useTransform(sy, [-1, 1], [18, -18]);
-  const rot = useTransform(sx, [-1, 1], [-2, 2]);
-  const move = e => { if (still) return; const r = e.currentTarget.getBoundingClientRect(); mx.set(((e.clientX - r.left) / r.width - .5) * 2); my.set(((e.clientY - r.top) / r.height - .5) * 2); };
-  const leave = () => { mx.set(0); my.set(0); };
-  const pop = (d, from) => still ? {} : { initial: { opacity: 0, scale: .9, ...from }, animate: { opacity: 1, scale: 1, x: 0, y: 0 }, transition: { duration: 1.1, delay: d, ease } };
-  return <div className="market-art" onPointerMove={move} onPointerLeave={leave}>
-    <motion.div className="mart mart--green" style={still ? undefined : { x: gx, y: gy, rotate: rot }} {...pop(.3, { x: -70 })}>
-      <svg viewBox="0 0 400 240" aria-hidden="true"><path className="draw" pathLength="1" d="M40 60 h200" stroke="#fff" strokeWidth="7" strokeLinecap="round" fill="none" style={{ '--t': '5s' }} /><path className="draw" pathLength="1" d="M40 110 h150" stroke="#fff" strokeWidth="7" strokeLinecap="round" fill="none" style={{ '--t': '5s', '--d': '.5s' }} /><path className="draw" pathLength="1" d="M40 165 q35 -45 70 0 t70 0 t70 0" stroke="#c8d8e4" strokeWidth="7" strokeLinecap="round" fill="none" style={{ '--t': '5s', '--d': '1s' }} /></svg>
-      <strong>Ideas grow here.</strong>
-    </motion.div>
-    <motion.div className="mart mart--white" style={still ? undefined : { x: wx, y: wy }} {...pop(.55, { y: 70 })}>
-      <strong>Make it clear.</strong>
-      <svg viewBox="0 0 400 120" aria-hidden="true"><path className="draw" pathLength="1" d="M30 70 L110 30 L180 55 L260 15 L370 40" stroke="#2b6777" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" fill="none" style={{ '--t': '5s', '--d': '.4s' }} /></svg>
-    </motion.div>
-    <span className="mchip mchip--a">Prices by size</span><span className="mchip mchip--b">Quote only, no payment</span>
-  </div>;
-}
-
+/* a greenboard with chalk sketches; short, so the products start on the first screen */
 function Hero() {
-  const still = useStill();
-  const up = i => still ? {} : { initial: { y: 28, opacity: 0 }, animate: { y: 0, opacity: 1 }, transition: { duration: .9, delay: .45 + i * .1, ease } };
-  return <section className="market-hero">
-    <DotField tone="light" />
-    <div className="market-container market-hero__grid">
-      <div className="market-hero__copy">
-        <motion.span className="market-kicker" {...up(0)}>SCHOOL AND OFFICE SUPPLIES</motion.span>
-        <Split as="h1" onLoad accent={['space.']} delay={.15} text="The right supplies for every space." />
-        <motion.p {...up(1)}>Explore boards, stands, furniture, fire safety, sound systems and more. Build your quote cart and tell us exactly what you need.</motion.p>
-        <motion.a href="#catalog" className="market-primary market-primary--light" {...up(2)}>Shop all products <Icon name="arrow" size={18} /></motion.a>
-      </div>
-      <PromoArt />
+  return <section className="market-container"><div className="sboard">
+    <i className="cap" /><i className="cap" /><i className="cap" /><i className="cap" />
+    <div className="sboard__copy">
+      <Swell as="h1" now light="What does your" bold="room need?" />
+      <p>Pick products and sizes, add them to your quote cart, and we reply with a price. No payment online.</p>
     </div>
-  </section>;
+    <div className="sboard__art">{['chair', 'extinguisher', 'speaker'].map((name, i) => <Doodle key={name} name={name} now delay={.5 + i * .35} />)}</div>
+  </div></section>;
 }
 
 export default function MarketStore() {
@@ -141,7 +110,6 @@ export default function MarketStore() {
   const [selectedProduct, setSelectedProduct] = useState(productFromHash);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [toast, setToast] = useState('');
-  const still = useStill();
   useEffect(() => {
     const h = document.querySelector('.market-header'); if (!h) return;
     const set = () => document.documentElement.style.setProperty('--mh', h.offsetHeight + 'px');
@@ -149,14 +117,12 @@ export default function MarketStore() {
     return () => { ro.disconnect(); window.removeEventListener('resize', set); };
   }, []);
   useEffect(() => {
-    document.documentElement.toggleAttribute('data-still', still);
-    if (still) return;
     const lenis = new Lenis({ lerp: .08, wheelMultiplier: .92 });
     window.__lenis = lenis; let raf = 0;
     const tick = t => { lenis.raf(t); raf = requestAnimationFrame(tick); };
     raf = requestAnimationFrame(tick);
     return () => { cancelAnimationFrame(raf); lenis.destroy(); delete window.__lenis; };
-  }, [still]);
+  }, []);
 
   useEffect(() => { localStorage.setItem(STORAGE_KEY, JSON.stringify(cart)); }, [cart]);
   useEffect(() => { const update = () => { setSelectedProduct(productFromHash()); const next = groupFromHash(); if (next) { setGroup(next); setCategory('All boards'); } }; window.addEventListener('hashchange', update); return () => window.removeEventListener('hashchange', update); }, []);
@@ -185,15 +151,14 @@ export default function MarketStore() {
   function clearFilters() { pickGroup('all'); setUse('All spaces'); }
   function updateItem(index, patch) { setCart(previous => previous.map((item, i) => i === index ? { ...item, ...patch } : item)); }
 
-  return <div className="market-site">
-    <header className="market-header"><div className="market-container market-header-main"><a className="market-brand" href="/ecommerce/" onClick={event => { if (selectedProduct) { event.preventDefault(); backToShop(); } }}><LogoMark /><span><strong>Paradise Enterprise</strong><small>ONLINE STORE</small></span></a><div className="market-search"><Icon name="search" size={19} /><input type="search" value={query} onChange={event => { setQuery(event.target.value); if (selectedProduct) backToShop(); }} onKeyDown={event => { if (event.key === 'Enter') document.getElementById('catalog')?.scrollIntoView({ behavior: 'smooth' }); }} placeholder="Search boards, furniture, fire safety, sound..." aria-label="Search products" />{query && <button onClick={() => setQuery('')} aria-label="Clear search"><Icon name="close" size={16} /></button>}</div><div className="market-header-actions"><a className="market-main-link" href="/">Main website ↗</a><button className="market-cart-button" onClick={openCart}><Icon name="bag" size={21} /><span>Quote cart</span><b>{count}</b></button></div></div><nav className="market-container market-nav" aria-label="Product groups">{groupTabs.map(item => <button key={item.id} className={group === item.id ? 'active' : ''} onClick={() => selectGroup(item.id)}>{item.name}</button>)}<span>Request a quote • No payment required</span></nav></header>
+  return <div className="market-site"><BoilFilters />
+    <header className="market-header"><div className="market-container market-header-main"><Logo href="/ecommerce/" note="Shop" onClick={event => { if (selectedProduct) { event.preventDefault(); backToShop(); } }} /><div className="market-search"><Icon name="search" size={19} /><input type="search" value={query} onChange={event => { setQuery(event.target.value); if (selectedProduct) backToShop(); }} onKeyDown={event => { if (event.key === 'Enter') document.getElementById('catalog')?.scrollIntoView({ behavior: 'smooth' }); }} placeholder="Search boards, furniture, fire safety, sound..." aria-label="Search products" />{query && <button onClick={() => setQuery('')} aria-label="Clear search"><Icon name="close" size={16} /></button>}</div><div className="market-header-actions"><a className="market-main-link" href="/">Main website ↗</a><button className="market-cart-button" onClick={openCart}><Icon name="bag" size={21} /><span>Quote cart</span><b>{count}</b></button></div></div><nav className="market-container market-nav" aria-label="Product groups">{groupTabs.map(item => <button key={item.id} className={group === item.id ? 'active' : ''} onClick={() => selectGroup(item.id)}>{item.name}</button>)}<span>Request a quote • No payment required</span></nav></header>
 
     {selectedProduct ? <ProductPage key={selectedProduct} product={byId[selectedProduct]} onBack={backToShop} onGroup={selectGroup} onAdd={addToCart} onOpen={openProduct} /> : <main>
       <Hero />
-      <div className="market-perks market-container"><div><b>01</b><span><strong>Explore the range</strong><small>{products.length} products</small></span></div><div><b>02</b><span><strong>Add your requirements</strong><small>Size and quantity</small></span></div><div><b>03</b><span><strong>Request a quote</strong><small>Our team confirms the details</small></span></div></div>
-      <section id="catalog" className="market-catalog market-container"><div className="market-catalog-heading"><div><span className="market-kicker">SHOP THE COLLECTION</span><h2>{group === 'all' ? 'Shop all products' : `Shop ${groupById[group].name.toLowerCase()}`}</h2><p>{group === 'all' ? 'Find what your space needs and request a tailored quote.' : groupById[group].blurb}</p></div><span>{visible.length} product{visible.length === 1 ? '' : 's'}</span></div>
+      <section id="catalog" className="market-catalog market-container"><div className="market-catalog-heading"><div><h2>{group === 'all' ? 'Shop all products' : `Shop ${groupById[group].name.toLowerCase()}`}</h2><p>{group === 'all' ? 'Find what your space needs and request a tailored quote.' : groupById[group].blurb}</p></div><span>{visible.length} product{visible.length === 1 ? '' : 's'}</span></div>
         <div className="market-catalog-layout"><aside className={`market-filters ${filtersOpen ? 'open' : ''}`}><div className="market-filter-head"><strong>Filters</strong><button onClick={clearFilters}>Clear all</button></div><div className="market-filter-group"><h3>Products</h3>{groupTabs.map(item => <button key={item.id} className={group === item.id ? 'selected' : ''} onClick={() => pickGroup(item.id)}><span className="market-radio" />{item.name}<small>{item.id === 'all' ? products.length : productsIn(item.id).length}</small></button>)}</div>{group === 'boards' && <div className="market-filter-group"><h3>Board type</h3>{categories.map(item => <button key={item} className={category === item ? 'selected' : ''} onClick={() => setCategory(item)}><span className="market-radio" />{item}<small>{item === 'All boards' ? productsIn('boards').length : productsIn('boards').filter(product => product.category === item).length}</small></button>)}</div>}<div className="market-filter-group"><h3>Shop by space</h3>{uses.map(item => <button key={item} className={use === item ? 'selected' : ''} onClick={() => setUse(item)}><span className="market-radio" />{item}</button>)}</div><div className="market-filter-help"><strong>Need something specific?</strong><p>Add a note when you request your quote.</p></div></aside><div className="market-results"><div className="market-toolbar"><button className="market-mobile-filter" onClick={() => setFiltersOpen(!filtersOpen)} aria-expanded={filtersOpen}>Filters {(group !== 'all' || use !== 'All spaces') && '•'}</button><span>Showing {visible.length} of {products.length} products</span><label>Sort by <select value={sort} onChange={event => setSort(event.target.value)}><option value="featured">Featured</option><option value="alphabetical">Name A–Z</option></select></label></div>{visible.length ? <div className="market-grid">{visible.map(product => <ProductCard key={product.id} product={product} index={visible.indexOf(product)} onOpen={openProduct} onAdd={addToCart} />)}</div> : <div className="market-empty"><h3>No products found</h3><p>Try another search or clear your filters.</p><button className="market-primary" onClick={() => { setQuery(''); clearFilters(); }}>Show all products</button></div>}</div></div>
-      </section><section className="market-help market-container"><div><span className="market-kicker">HERE TO HELP</span><h2>Know what you need? Get a quote.</h2><p>Send your selected products, sizes and quantities. We’ll confirm availability, pricing and delivery.</p></div><button className="market-primary" onClick={openCart}>Open quote cart <Icon name="arrow" size={18} /></button></section>
+      </section><section className="market-help market-container"><div><h2>Know what you need? Get a quote.</h2><p>Send your selected products, sizes and quantities. We’ll confirm availability, pricing and delivery.</p></div><button className="market-primary" onClick={openCart}>Open quote cart <Icon name="arrow" size={18} /></button></section>
     </main>}
     <footer className="market-footer"><div className="market-container"><div><strong>Paradise Enterprise</strong><p>Boards, furniture, fire safety and sound systems for classrooms, workplaces and institutions.</p></div><div><strong>Explore</strong><button onClick={() => selectGroup('all')}>All products</button><a href="/">Main website</a></div><div><strong>Contact</strong><a href="tel:+919922404078">+91 99224 04078</a><button onClick={openCart}>Request a quote</button></div></div><small>Product illustrations are representative. Specifications, pricing, delivery and payment are confirmed with your quote.</small></footer>
     {cartOpen && <QuoteDrawer items={cart} step={cartStep} onStep={setCartStep} onClose={() => setCartOpen(false)} onQuantity={(index, quantity) => updateItem(index, { quantity })} onSize={(index, size) => updateItem(index, { size })} onRemove={index => setCart(previous => previous.filter((_, i) => i !== index))} onSuccess={() => setCart([])} />}

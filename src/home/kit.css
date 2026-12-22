@@ -1,0 +1,32 @@
+/* Pieces shared by the home page and the shop: two-weight headline, line art, aluminium corner caps, handwriting. */
+.hand{font-family:var(--hand)}
+/* two-weight headline */
+.swell{font-size:clamp(34px,5vw,76px);line-height:1.08;letter-spacing:-.035em;font-weight:300;text-wrap:balance}
+.swell__light{display:block;opacity:0;transform:translateY(.35em);transition:opacity .6s,transform .8s var(--ease)}
+.swell__bold{display:block}
+.swell__word{display:inline-block;white-space:nowrap}
+.swell__bold i{font-style:normal;font-weight:100;opacity:0;transition:font-weight .9s var(--ease) calc(var(--i)*30ms + .15s),opacity .25s calc(var(--i)*30ms + .1s)}
+.swell.is-on .swell__light{opacity:1;transform:none}
+.swell.is-on .swell__bold i{font-weight:850;opacity:1}
+
+/* line art: strokes draw themselves, then the inside is tinted */
+.doodle{width:100%;overflow:visible}
+.doodle path{stroke-linecap:round;stroke-linejoin:round}
+.doodle__line{fill:none;stroke:var(--stroke,var(--ink));stroke-width:6;transition:stroke .3s}
+.doodle__line path{stroke-dasharray:1;stroke-dashoffset:1;opacity:0}
+.doodle__solid{fill:var(--stroke,var(--ink));opacity:0;transition:fill .3s}
+.doodle.is-on path,.doodle.is-now path{animation:sketch .8s ease-out calc(var(--wait) + var(--n)*80ms) both}
+.doodle.is-on .doodle__body,.doodle.is-now .doodle__body{animation:sketch .8s ease-out calc(var(--wait) + var(--n)*80ms) both,tint .4s calc(var(--wait) + .7s) both}
+.doodle.is-on .doodle__solid path,.doodle.is-now .doodle__solid path{animation:none}
+.doodle.is-on .doodle__solid,.doodle.is-now .doodle__solid{animation:appear .3s calc(var(--wait) + .8s) both}
+@keyframes sketch{0%{stroke-dashoffset:1;opacity:0}1%{opacity:1}100%{stroke-dashoffset:0;opacity:1}}
+@keyframes tint{from{fill:transparent}to{fill:var(--tint)}}
+@keyframes appear{from{opacity:0}to{opacity:1}}
+@keyframes boil{0%{filter:url(#boil1)}25%{filter:url(#boil2)}50%{filter:url(#boil3)}75%,100%{filter:url(#boil4)}}
+
+/* corner caps of a board; the frame width is --f on the board itself */
+.cap{position:absolute;z-index:4;width:clamp(28px,3.2vw,46px);aspect-ratio:1;background:#5a6270;--o:calc(-1*var(--f) - 1px)}
+.cap:nth-child(1){left:var(--o);top:var(--o);border-radius:15px 0 60% 0}
+.cap:nth-child(2){right:var(--o);top:var(--o);border-radius:0 15px 0 60%}
+.cap:nth-child(3){left:var(--o);bottom:var(--o);border-radius:0 60% 0 15px}
+.cap:nth-child(4){right:var(--o);bottom:var(--o);border-radius:60% 0 15px 0}

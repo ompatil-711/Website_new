@@ -1,24 +1,39 @@
 import { useEffect, useRef, useState } from 'react';
-import { motion, useAnimationFrame, useMotionValue, useScroll, useSpring, useTransform, useVelocity } from 'framer-motion';
-import Doodle from './doodles';
+import { motion, useAnimationFrame, useInView, useMotionValue, useScroll, useSpring, useTransform, useVelocity } from 'framer-motion';
 import { Arrow, Rolling, Swell, ease } from './kit';
 import { EMAIL, MAPS, PHONE_1, PHONE_2, tel } from './info';
 import { groupById, groups, productsIn } from '../../ecommerce/src/products';
+import ProductImage from '../../ecommerce/src/ProductImage';
 
-/* ───────── everything that is not a board: five quiet cards that flood with colour on hover ───────── */
-const cards = [['furniture', 'chair', 'blue'], ['stands', 'stand', 'red'], ['fire', 'extinguisher', 'green'], ['sound', 'speaker', 'blue'], ['essentials', 'box', 'red']];
+/* ───────── everything that is not a board: five cards that flood with colour on hover ───────── */
+const cards = [['furniture', 'blue'], ['stands', 'red'], ['fire', 'green'], ['sound', 'blue'], ['essentials', 'red']];
+/* the card's photo changes by itself; pointing at a product name shows that product */
+function Card({ id, hue, i }) {
+  const items = productsIn(id); const shown = items.filter(p => p.image);
+  const [turn, setTurn] = useState(0); const [picked, setPicked] = useState(null);
+  const ref = useRef(null); const inView = useInView(ref);
+  useEffect(() => {
+    if (!inView || picked || shown.length < 2) return;
+    let timer = setTimeout(function next() { setTurn(t => t + 1); timer = setTimeout(next, 3500); }, 2200 + i * 450);
+    return () => clearTimeout(timer);
+  }, [inView, picked]);
+  const active = picked ?? shown[turn % shown.length].id;
+  return <motion.li ref={ref} className="card" style={{ '--hue': `var(--${hue})`, '--hue-t': `var(--${hue}-t)` }}
+    initial={{ y: 90, opacity: 0 }} whileInView={{ y: 0, opacity: 1 }} viewport={{ once: true, amount: .2 }} transition={{ duration: .8, delay: i * .08, ease }}>
+    <svg className="card__flood" viewBox="0 0 100 160" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M-10 166 110 146-10 126 110 106-10 86 110 66-10 46 110 26-10 6 110-10" /></svg>
+    <div className="card__art" aria-hidden="true">{items.map(p => <div key={p.id} className={p.id === active ? 'is-on' : ''}><ProductImage product={p} /></div>)}</div>
+    <div className="card__text">
+      <h3><a href={`/ecommerce/#group/${id}`}>{groupById[id].name}</a></h3>
+      <ul onPointerLeave={() => setPicked(null)} onBlur={() => setPicked(null)}>{items.map(p => <li key={p.id}><a href={`/ecommerce/#product/${p.id}`} onPointerEnter={e => e.pointerType === 'mouse' && setPicked(p.id)} onFocus={() => setPicked(p.id)}>{p.name}</a></li>)}</ul>
+    </div>
+  </motion.li>;
+}
 export function More() {
   return <section className="more section" id="more">
     <div className="wrap">
       <Swell light="And everything" bold="around the board." />
       <ul className="more__row">
-        {cards.map(([id, doodle, hue], i) => <motion.li key={id} className="card" style={{ '--hue': `var(--${hue})`, '--hue-t': `var(--${hue}-t)` }}
-          initial={{ y: 90, opacity: 0 }} whileInView={{ y: 0, opacity: 1 }} viewport={{ once: true, amount: .2 }} transition={{ duration: .8, delay: i * .08, ease }}>
-          <svg className="card__flood" viewBox="0 0 100 160" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M-10 166 110 146-10 126 110 106-10 86 110 66-10 46 110 26-10 6 110-10" /></svg>
-          <div className="card__art"><Doodle name={doodle} /></div>
-          <h3><a href={`/ecommerce/#group/${id}`}>{groupById[id].name}</a></h3>
-          <ul>{productsIn(id).map(p => <li key={p.id}><a href={`/ecommerce/#product/${p.id}`}>{p.name}</a></li>)}</ul>
-        </motion.li>)}
+        {cards.map(([id, hue], i) => <Card key={id} id={id} hue={hue} i={i} />)}
       </ul>
     </div>
   </section>;

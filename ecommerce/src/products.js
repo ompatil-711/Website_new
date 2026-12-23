@@ -48,7 +48,9 @@ export const groups = [
 ];
 export const groupById = Object.fromEntries(groups.map(group => [group.id, group]));
 
-// Product photos live in public/products/<id>.webp (square, ~800px). A missing file falls back to the SVG illustration.
+// Product photos live in public/products/<id>.webp (square, ~900px). Products listed here have none yet and show the SVG
+// illustration; when a photo arrives, add the file and remove the id.
+const awaitingPhoto = new Set(['combination', 'ceramic', 'key-board', 'drawing', 'cordless-mic']);
 // Extra photos shown on the product page after the main one: [file, description].
 const gallery = {
   whiteboard: [['whiteboard-2', 'Whiteboard with rounded corners'], ['whiteboard-size', 'Whiteboard size guide, 1.5 × 1 ft'], ['whiteboard-in-use', 'Whiteboard in an office meeting']],
@@ -56,11 +58,15 @@ const gallery = {
   chalkboard: [['chalkboard-room', 'Chalkboard on a study room wall'], ['chalkboard-in-use', 'Chalkboard in use with chalk']],
   'pinup-notice': [['pinup-notice-in-use', 'Pin-up notice board in an office'], ['pinup-notice-features', 'Pin-up board corners, frame and felt surface']],
   digital: [['digital-black', 'Digital board with a black frame'], ['digital-in-use', 'Digital board in a classroom lesson']],
+  bookcase: [['bookcase-open', 'Steel bookcase with open shelves']],
+  'desk-bench': [['desk-bench-black', 'Desk bench with a black frame']],
+  'tripod-stand': [['tripod-stand-features', 'Tripod stand open and folded, with its top clamp, board rest, height knob and rubber feet'], ['tripod-stand-details', 'Tripod stand from the front and side, with its board holder, top clamp, frame and rubber caps']],
+  'four-leg-stand': [['four-leg-stand-details', 'Four-leg stand from the front and side, with its top support, board holder, legs and rubber feet']],
 };
 // Boards carry their own `category` (board type); everything else uses its group name as the category.
 export const products = catalogue.map(product => {
   const group = product.group ?? 'boards';
-  return { ...product, group, category: product.category ?? groupById[group].name, image: `/products/${product.id}.webp`, gallery: (gallery[product.id] ?? []).map(([file, alt]) => ({ src: `/products/${file}.webp`, alt })) };
+  return { ...product, group, category: product.category ?? groupById[group].name, image: awaitingPhoto.has(product.id) ? null : `/products/${product.id}.webp`, gallery: (gallery[product.id] ?? []).map(([file, alt]) => ({ src: `/products/${file}.webp`, alt })) };
 });
 export const productsIn = groupId => products.filter(product => product.group === groupId);
 

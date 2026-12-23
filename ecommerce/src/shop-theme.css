@@ -266,7 +266,7 @@ html{scrollbar-color:var(--blue) var(--paper)}
 .market-card:hover{border-color:var(--blue);box-shadow:0 24px 36px -26px rgba(31,63,224,.55)}
 .market-card-image,.market-product-art,.market-card-image[class*=visual-],.market-product-art[class*=visual-]{background:var(--paper)}
 .market-card-image:has(>.product-photo),.market-product-art:has(>.product-photo){background:#fff}
-.market-product-art:has(>.product-photo){box-shadow:inset 0 0 0 1px var(--line)}
+.market-product-art:has(>.product-photo){border:1px solid var(--line)}
 .market-card-category{text-transform:none;letter-spacing:0;font-size:13px}
 .market-card-title{font-weight:800}
 .market-card-price strong{font-weight:800;color:var(--ink)}
@@ -284,5 +284,10 @@ html{scrollbar-color:var(--blue) var(--paper)}
   .sboard{margin-top:10px;padding:26px 20px 24px;gap:20px}
   .sboard p{font-size:15.5px;margin-top:12px}.sboard__art{max-width:240px}
   .market-catalog{padding-top:26px}
-  .market-card-image .product-photo{object-fit:contain}
 }
+.cart-art:has(>.product-photo){padding:4px;background:#fff;box-shadow:inset 0 0 0 1px var(--line)}
+.cart-art .product-photo{display:block;width:100%;height:100%;object-fit:contain}
+/* show the whole product, never a crop; the space below is for the slider dots */
+.market-card-image .product-photo,.market-product-art .product-photo{object-fit:contain}
+.market-card-image:has(>.product-photo){padding:8px 8px 24px}
+.market-thumbs img{object-fit:contain}

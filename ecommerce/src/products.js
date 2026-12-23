@@ -50,7 +50,7 @@ export const groupById = Object.fromEntries(groups.map(group => [group.id, group
 
 // Product photos live in public/products/<id>.webp (square, ~900px). Products listed here have none yet and show the SVG
 // illustration; when a photo arrives, add the file and remove the id.
-const awaitingPhoto = new Set(['combination', 'ceramic', 'key-board', 'drawing', 'cordless-mic']);
+const awaitingPhoto = new Set(['combination', 'ceramic', 'key-board', 'drawing']);
 // Extra photos shown on the product page after the main one: [file, description].
 const gallery = {
   whiteboard: [['whiteboard-2', 'Whiteboard with rounded corners'], ['whiteboard-size', 'Whiteboard size guide, 1.5 × 1 ft'], ['whiteboard-in-use', 'Whiteboard in an office meeting']],
